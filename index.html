@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SeeKnow Panel</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+h1 {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 42px;
+  text-shadow: 0 0 20px white;
+}
+
+.container {
+  width: 85%;
+  margin: auto;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  background: #0a0a0a;
+  border: 1px solid #333;
+  color: white;
+}
+
+#logs {
+  margin-top: 20px;
+  height: 450px;
+  background: #050505;
+  border: 1px solid #222;
+  padding: 10px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.line {
+  padding: 6px;
+  border-bottom: 1px solid #111;
+}
+</style>
+</head>
+
+<body>
+
+<h1>SeeKnow Panel</h1>
+
+<div class="container">
+  <input id="search" placeholder="Rechercher dans les fichiers JSON..." onkeyup="searchData()">
+  <div id="logs"></div>
+</div>
+
+<script>
+// 🔎 Liste des fichiers JSON à analyser
+const FILES = [
+  "data/api_keys.json",
+  "data/early_users.json",
+  "data/user_credits.json",
+  "data/user_plans.json",
+  "data/users_export.json",
+  "data/vip_users.json"
+];
+
+let ALL_LINES = [];
+
+// 🔄 Charger tous les fichiers au démarrage
+async function loadData() {
+  for (const file of FILES) {
+    try {
+      const res = await fetch(file);
+      const json = await res.json();
+
+      json.forEach(obj => {
+        const line = `[${file}] ` + JSON.stringify(obj);
+        ALL_LINES.push(line);
+      });
+    } catch (e) {
+      console.error("Erreur chargement:", file);
+    }
+  }
+}
+
+loadData();
+
+function searchData() {
+  const q = search.value.toLowerCase();
+  logs.innerHTML = "";
+
+  if (!q) return;
+
+  ALL_LINES.forEach(line => {
+    if (line.toLowerCase().includes(q)) {
+      const div = document.createElement("div");
+      div.className = "line";
+      div.textContent = line;
+      logs.appendChild(div);
+    }
+  });
+}
+</script>
+
+</body>
+</html>
